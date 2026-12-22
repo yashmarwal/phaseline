@@ -73,7 +73,7 @@
     // flow diagrams are readable as they are; each one that starts below the fold draws its boxes in order, once, as it scrolls into view
     const fcs = document.querySelectorAll('.fc');
     if (fcs.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
       fcs.forEach((f) => {
         if (f.getBoundingClientRect().top < innerHeight * 0.85) return;
         let i = 0;

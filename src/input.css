@@ -66,6 +66,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .sec-dark .label { color: #9DB8E0; }
 .sec-head { max-width: 46rem; margin-bottom: 40px; }
 .sec-head p { margin-top: 16px; }
+.sec-head.split { gap: 0; }
 @media (min-width: 1024px) {
   .sec-head.split { max-width: none; display: grid; grid-template-columns: 7fr 5fr; gap: 64px; align-items: end; margin-bottom: 48px; }
   .sec-head.split p { margin-top: 0; }
@@ -255,7 +256,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .pcard p { margin: 8px 0 16px; font-size: 15px; }
 .pcard .where { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
 .pcard .where .ic { width: 16px; height: 16px; }
-.more { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--blue); }
+.more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; color: var(--blue); }
 .more:hover { color: var(--blue-d); text-decoration: underline; text-underline-offset: 3px; }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; padding: 0; list-style: none; }
@@ -492,7 +493,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 /* ---------- blog and legal ---------- */
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
 .crumbs a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-.chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r); background: #fff; font-size: 14px; font-weight: 500; color: var(--ink); transition: border-color .15s, color .15s; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: #fff; font-size: 14px; font-weight: 500; color: var(--ink); transition: border-color .15s, color .15s; }
 .chip:hover { border-color: var(--blue); color: var(--blue); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .bgrid { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 20px; }
@@ -505,7 +506,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .bcard p { margin: 8px 0 0; font-size: 15px; }
 .bcard .rt { margin-top: auto; padding-top: 16px; font-size: 13px; color: var(--muted); }
 .toc { padding: 20px; border: 1px solid var(--line-2); border-radius: var(--rc); background: var(--tint); }
-.toc a { display: block; padding: 4px 0; font-size: 14px; color: var(--text); }
+.toc a { display: block; padding: 10px 0; font-size: 14px; color: var(--text); }
 .toc a:hover { color: var(--blue); }
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc .t { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
