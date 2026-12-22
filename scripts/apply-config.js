@@ -13,9 +13,10 @@ const appliedFile = path.join(root, 'content/applied-config.json');
 const applied = JSON.parse(fs.readFileSync(appliedFile, 'utf8'));
 
 const keys = ['contactEmail', 'whatsappNumber', 'whatsappLink', 'web3formsKey'];
-const files = fs.readdirSync(path.join(root, 'public')).filter((f) => /\.(html|js)$/.test(f) && f !== 'motion.js').map((f) => path.join(root, 'public', f));
+const files = fs.readdirSync(path.join(root, 'public')).filter((f) => /\.(html|js)$/.test(f)).map((f) => path.join(root, 'public', f));
 
-files.push(path.join(root, 'content/legal/_layout.html')); // the footer the legal pages are built from
+files.push(path.join(root, 'content/legal/_layout.html')); // the header and footer every page is built from
+for (const f of fs.readdirSync(path.join(root, 'content/pages'))) if (f.endsWith('.html')) files.push(path.join(root, 'content/pages', f));
 
 let total = 0;
 for (const key of keys) {

@@ -64,16 +64,7 @@
       ]
     },
     {
-      "source": "/:file(styles.css|fonts.css|site.js|motion.js|phase-ai.js|phase-ai-match.js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/vendor/(.*)",
+      "source": "/:file(styles.css|fonts.css|site.js|phase-ai.js|phase-ai-match.js)",
       "headers": [
         {
           "key": "Cache-Control",

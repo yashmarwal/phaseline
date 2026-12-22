@@ -1,8 +1,7 @@
 {
-  "themeColor": "#fcf9f3",
+  "themeColor": "#ffffff",
   "preloadFonts": [
-    "/fonts/6b6fcaaf6b.woff2",
-    "/fonts/ebdd319644.woff2"
+    "/fonts/plex-latin.woff2"
   ],
   "organization": {
     "description": "We build websites, business systems and custom software for manufacturers, exporters, traders and service businesses across India.",
