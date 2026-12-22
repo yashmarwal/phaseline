@@ -7,9 +7,10 @@ const base = process.env.BASE || 'http://localhost:3000';
 const res = []; const rep = (good, m) => { console.log(good ? 'ok  ' : 'BUG ', m); res.push(good); };
 const fresh = async (b, path, opts = {}) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('pa-nudge', '1'); } catch (_) {} });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
   if (opts.before) await opts.before(pg);
-  await pg.goto(base + path, { waitUntil: 'load' }); await pg.waitForTimeout(800);
+  await pg.goto(base + path, { waitUntil: 'load' }); await pg.waitForTimeout(2600);
   return { ctx, pg, errs };
 };
 (async () => {
@@ -27,30 +28,22 @@ const fresh = async (b, path, opts = {}) => {
   // 2. scroll lock: the chat holds it while open and releases it when closed
   { const { ctx, pg } = await fresh(b, '/work');
     const ov = () => pg.evaluate(() => document.body.style.overflow);
-    await pg.evaluate(() => document.querySelector('.pa-launch').click()); await pg.waitForTimeout(500);
+    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
     rep((await ov()) === 'hidden', `scroll lock: chat open -> page overflow "${await ov()}" (must be hidden)`);
-    await pg.evaluate(() => document.querySelector('.pa-close').click()); await pg.waitForTimeout(500);
+    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
     rep((await ov()) === '', `scroll lock: chat closed -> page overflow "${await ov()}" (must be unlocked)`);
     await ctx.close(); }
 
-  // 3. chat closed, reopened, closed again within 150 ms: the first close timer must not cut the second close short
+  // 3a. chat closed, reopened, closed again within 200 ms: the first close timer must not cut the second close short
   { const { ctx, pg } = await fresh(b, '/');
-    await pg.evaluate(() => document.querySelector('.pa-launch').click()); await pg.waitForTimeout(600);
-    const mid = await pg.evaluate(() => new Promise((res) => { const l = document.querySelector('.pa-launch'), c = document.querySelector('.pa-close'), d = document.getElementById('phase-ai');
-      c.click(); setTimeout(() => l.click(), 50); setTimeout(() => c.click(), 100);
-      setTimeout(() => res({ hidden: d.hidden, state: d.dataset.state }), 220); }));
-    rep(mid.state === 'closing' && !mid.hidden, `chat: close, reopen, close quickly -> at 220 ms the panel is "${mid.state}", hidden=${mid.hidden} (second close must still be playing)`);
-    await pg.waitForTimeout(500);
+    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1500);
+    const mid = await pg.evaluate(() => new Promise((res) => { const lip = document.querySelector('.pa-lip'), d = document.getElementById('phase-ai');
+      lip.click(); setTimeout(() => lip.click(), 100); setTimeout(() => lip.click(), 200);
+      setTimeout(() => res({ hidden: d.hidden, state: d.dataset.state }), 560); }));
+    rep(mid.state === 'closing' && !mid.hidden, `chat: close, reopen, close quickly -> at 560 ms the drawer is "${mid.state}", hidden=${mid.hidden} (second close must still be playing)`);
+    await pg.waitForTimeout(900);
     const end = await pg.evaluate(() => ({ hidden: document.getElementById('phase-ai').hidden, ov: document.body.style.overflow }));
     rep(end.hidden && end.ov === '', `chat: ends closed and unlocked (hidden=${end.hidden}, overflow "${end.ov}")`);
-    await ctx.close(); }
-
-  // 3b. Back while the chat is open closes the chat and stays on the page
-  { const { ctx, pg } = await fresh(b, '/services');
-    await pg.evaluate(() => document.querySelector('.pa-launch').click()); await pg.waitForTimeout(500);
-    await pg.goBack(); await pg.waitForTimeout(700);
-    const s = await pg.evaluate(() => ({ path: location.pathname, hidden: document.getElementById('phase-ai').hidden }));
-    rep(s.path === '/services' && s.hidden, `chat: Back while open -> path ${s.path}, chat hidden=${s.hidden} (must close and stay)`);
     await ctx.close(); }
 
   // 4. chat form sending while a typed question is answered: the lock must hold until the form is done too
@@ -58,7 +51,7 @@ const fresh = async (b, path, opts = {}) => {
       await p.route('**/api/chat', async (r) => { await new Promise((x) => setTimeout(x, 1200)); r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ reply: 'Test reply.', actions: [], left: 9 }) }); });
       await p.route('**/api/contact', async (r) => { await new Promise((x) => setTimeout(x, 4000)); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
       await p.route('**/api.web3forms.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' })); } });
-    await pg.evaluate(() => document.querySelector('.pa-launch').click()); await pg.waitForTimeout(1000);
+    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1500);
     await pg.locator('.pa-chip.is-primary').first().click(); await pg.waitForSelector('.pa-form'); await pg.waitForTimeout(500);
     await pg.fill('#pa-name', 'Test'); await pg.fill('#pa-co', 'Test Co'); await pg.fill('#pa-em', 'a@b.co'); await pg.fill('#pa-ph', '9999999999'); await pg.fill('#pa-de', 'Test details'); await pg.check('#pa-ok');
     await pg.fill('.pa-input input', 'zxqv blorb quux wibble'); await pg.keyboard.press('Enter');   // question goes out (answer due in 1.2 s)

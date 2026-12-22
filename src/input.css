@@ -594,7 +594,7 @@ details.toc ol { margin-top: 8px; }
 @media (max-width: 1023px) { .toc-side { display: none; } }
 
 /* ---------- print ---------- */
-@media print { .strip, .site-header, .site-footer, #phase-ai, .pa-launch { display: none !important; } }
+@media print { .strip, .site-header, .site-footer, #phase-ai { display: none !important; } }
 
 /* ---------- touch: every control at least 44px (found with phone-persona tests) ---------- */
 @media (max-width: 1023px), (pointer: coarse) {

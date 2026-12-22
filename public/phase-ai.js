@@ -1,5 +1,5 @@
 /**
- * Phase AI: the chat that opens from the "Ask Phase AI" button at the bottom right.
+ * Phase AI: the chat that hangs under the header.
  * Common questions are answered here from ai-answers.json (no AI call). Anything else goes to /api/chat.
  * Nothing is stored in the browser: the conversation lives in memory and is gone when the page is reloaded.
  */
@@ -11,16 +11,76 @@
   const MAX_TYPED = 300;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
-  const icon = (name) => '<svg aria-hidden="true" focusable="false"><use href="/icons.svg#i-' + name + '"/></svg>';
+
+  const ORB = '<svg class="pa-orb" viewBox="10 14 236 228" aria-hidden="true" focusable="false"><g class="pa-t"><path fill="#F5EFE3" transform="translate(-13 0)" d="M28.18 122A100 100 0 0 1 227.82 122Z"/></g><g class="pa-b"><path fill="#B08D57" transform="translate(13 0)" d="M28.18 134A100 100 0 0 0 227.82 134Z"/></g></svg>';
+  const BARS = '<span class="pa-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   const S = { data: null, loading: null, open: false, started: false, msgs: [], aiUsed: [], left: null, brief: '', lastQuestion: '', session: '', formOpen: false };
-  let launch, scrim, drawer, log, input, sendBtn, leftEl;
+  let lip, scrim, drawer, log, input, sendBtn, note, leftEl, ringEl, glowEl, arcA, arcB, lipTxt;
+
+  // The tab under the header: one second after the page has loaded it drops out from under the navbar, and its line changes every 3 seconds
+  // through these ten. The line pauses while the pointer is on the tab and while the chat is open. With reduced motion the tab keeps "Chat with Phase AI".
+  const LIP_LINES = [
+    'Questions? Ask Phase AI.',
+    'Need a website? Just ask.',
+    'How long does a build take?',
+    'Curious how we work?',
+    'Ask about our services.',
+    'Who owns the code? Ask me.',
+    'Not sure where to start?',
+    'Need a business system?',
+    'Want AI for your business?',
+    'Get answers in seconds.'
+  ];
+  const LIP_EVERY = 3000, LIP_DELAY = 1000;
+  // The peek lasts 3 s: it opens (0.6 s), says its first line, swaps to the second at 1.7 s, and starts closing at 2.5 s (closed by 3.0 s).
+  const PEEK_AT = 5000, PEEK_OPEN = 2500, PEEK_END = 3000, PEEK_SWAP = 1700;
+  const PEEK_SUB = ['Phase AI can answer in seconds.', 'Start a chat right here.'];
+  let lipTimer = 0, lipSwap = 0, lipI = 0, peeking = false, peekHover = false, peekT1 = 0, peekT2 = 0, peekT3 = 0, peekSwap = 0, peekSub;
+  function lipRun() { if (reduced || lipTimer || S.open || peeking || !lip || lip.classList.contains('wait')) return; lipTimer = setInterval(lipNext, LIP_EVERY); }
+  function lipHold() { clearInterval(lipTimer); lipTimer = 0; }
+  function lipSet(text) {
+    clearTimeout(lipSwap); lipTxt.classList.add('out');
+    lipSwap = setTimeout(() => {
+      lipTxt.textContent = text;
+      lipTxt.classList.add('pre'); void lipTxt.offsetWidth; lipTxt.classList.remove('out', 'pre');   // the new line rises into place
+    }, 200);
+  }
+  function lipNext() { lipI = (lipI + 1) % LIP_LINES.length; lipSet(LIP_LINES[lipI]); }
+  function lipShow() {
+    lip.classList.remove('wait');
+    if (!reduced) { lip.classList.add('reveal'); setTimeout(() => lip.classList.remove('reveal'), 1500); lipI = 0; lipTxt.textContent = LIP_LINES[0]; lipRun(); }
+  }
+
+  // The peek: 5 s after every page load (every visit, every refresh) the tab opens downward to greet the visitor and show where to click, then closes (3 s in all).
+  // Seven fine brass lines run edge to edge behind the message: they start out of phase and slide in to lock around it. Two plain lines of text, each readable for over a second.
+  // Not with reduced motion, not if the chat is open or has been used, and while the pointer is on it the close waits for the pointer to leave.
+  function peekStart() {
+    if (reduced || peeking || !lip || S.open || S.started || lip.classList.contains('wait') || document.hidden) return;
+    peeking = true; lipHold(); lipSet('Chat with Phase AI');
+    peekSub.textContent = PEEK_SUB[0];
+    lip.classList.add('peek');
+    peekT1 = setTimeout(peekClose, PEEK_OPEN);
+    peekT3 = setTimeout(() => { peekSubSet(PEEK_SUB[1]); lip.classList.add('sheen'); }, PEEK_SWAP);
+  }
+  function peekClose() {
+    if (peekHover) return;                                  // the pointer is on it: it closes shortly after the pointer leaves
+    lip.classList.remove('peek');
+    peekT2 = setTimeout(peekEnd, PEEK_END - PEEK_OPEN);
+  }
+  function peekSubSet(text) {
+    clearTimeout(peekSwap); peekSub.classList.add('out');
+    peekSwap = setTimeout(() => { peekSub.textContent = text; peekSub.classList.add('pre'); void peekSub.offsetWidth; peekSub.classList.remove('out', 'pre'); }, 200);
+  }
+  function peekEnd() { lip.classList.remove('sheen'); peeking = false; lipNext(); lipRun(); }   // the rotation carries on with the NEXT line, so no line repeats
+  function peekAbort() { if (!peeking) return; clearTimeout(peekT1); clearTimeout(peekT2); clearTimeout(peekT3); clearTimeout(peekSwap); lip.classList.remove('peek', 'sheen'); peeking = false; peekHover = false; }
 
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
   const pageKey = () => { const p = norm(location.pathname).replace(/^\//, ''); return ['services', 'work', 'process', 'contact'].includes(p) ? p : 'default'; };
   const lockScroll = (on) => (window.lockScroll ? window.lockScroll('chat', on) : (document.body.style.overflow = on ? 'hidden' : ''));   // shared lock: see site.js
-  const fullScreen = () => matchMedia('(max-width: 639px)').matches;   // the panel covers the whole screen on phones
+  const isPhone = () => matchMedia('(max-width: 767px)').matches;
 
   function loadData() {
     if (S.data) return Promise.resolve(S.data);
@@ -29,22 +89,41 @@
 
   // ---------- building the pieces ----------
   function build() {
-    launch = el('button', 'pa-launch', icon('chat') + '<span>Ask Phase AI</span>');
-    launch.type = 'button';
-    launch.setAttribute('aria-expanded', 'false');
-    launch.setAttribute('aria-controls', 'phase-ai');
+    const header = document.querySelector('header.topbar');
+    if (!header) return;
+
+    lip = el('button', 'pa-lip wait', '<span class="pa-lip-row"><span class="pa-lip-txt" aria-hidden="true">Chat with Phase AI</span></span>' +
+      '<span class="pa-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
+      '<span class="pa-peek" aria-hidden="true"><span class="pa-peek-copy"><b>Got a project in mind?</b><span class="pa-peek-sub">' + PEEK_SUB[0] + '</span></span></span>');
+    lip.setAttribute('aria-label', 'Chat with Phase AI');   // the spoken name stays the same while the visible line changes
+    lipTxt = lip.querySelector('.pa-lip-txt');
+    peekSub = lip.querySelector('.pa-peek-sub');
+    lip.type = 'button';
+    lip.setAttribute('aria-expanded', 'false');
+    lip.setAttribute('aria-controls', 'phase-ai');
+    header.appendChild(lip);
+
+    lip.addEventListener('pointerenter', () => { lipHold(); if (peeking) peekHover = true; });
+    lip.addEventListener('pointerleave', () => { if (peeking) { peekHover = false; if (lip.classList.contains('peek')) { clearTimeout(peekT1); peekT1 = setTimeout(peekClose, 400); } } lipRun(); });
+    lip.addEventListener('focus', () => { if (lip.matches(':focus-visible')) lipHold(); });   // only someone using the keyboard pauses it; closing the chat hands focus back to the tab without a pause
+    lip.addEventListener('blur', () => lipRun());
+    const lipGo = () => { setTimeout(lipShow, LIP_DELAY); setTimeout(peekStart, PEEK_AT); };
+    if (document.readyState === 'complete') lipGo(); else addEventListener('load', lipGo, { once: true });
 
     scrim = el('div', 'pa-scrim');
     scrim.hidden = true;
 
-    drawer = el('section', 'pa',
-      '<div class="pa-head"><div class="pa-title"><strong>Phase AI</strong><span class="pa-status">Answers in English &amp; Hinglish</span></div>' +
-        '<button class="pa-close" type="button" aria-label="Close chat">' + icon('close') + '</button></div>' +
-      '<div class="pa-log" role="log" aria-live="polite" aria-label="Conversation"></div>' +
-      '<div class="pa-foot">' +
-        '<form class="pa-input" autocomplete="off"><input type="text" maxlength="' + MAX_TYPED + '" placeholder="Ask in English or Hinglish" aria-label="Your message" enterkeyhint="send">' +
-          '<button class="pa-send" type="submit" aria-label="Send message">' + icon('send') + '</button></form>' +
-        '<div class="pa-direct"><span class="pa-note">AI assistant. The team confirms every detail. Messages the AI answers are saved. <a href="/privacy">Privacy</a></span><span class="pa-left" aria-live="polite"></span></div>' +
+    drawer = el('section', 'pa', '<div class="pa-glow" aria-hidden="true"></div><div class="pa-ring" aria-hidden="true"><i class="pa-arc"></i><i class="pa-arc pa-long"></i></div>' +
+      '<div class="pa-surface">' +
+        '<div class="pa-head">' + ORB + '<div class="pa-title"><strong>Phase AI</strong><span class="pa-status">Answers in English &amp; Hinglish</span></div>' + BARS +
+          '<button class="pa-close" type="button" aria-label="Close chat">&#x2715;</button></div>' +
+        '<div class="pa-log" data-lenis-prevent role="log" aria-live="polite" aria-label="Conversation"></div>' +
+        '<div class="pa-foot">' +
+          '<form class="pa-input" autocomplete="off"><input type="text" maxlength="' + MAX_TYPED + '" placeholder="Ask in English or Hinglish" aria-label="Your message" enterkeyhint="send">' +
+            '<button class="pa-send" type="submit" aria-label="Send message"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
+          '<div class="pa-direct"><span class="pa-note">AI assistant. The team confirms every detail. Messages the AI answers are saved. <a href="/privacy">Privacy</a></span><span class="pa-left" aria-live="polite"></span></div>' +
+          '<div class="pa-grab" aria-hidden="true"></div>' +
+        '</div>' +
       '</div>');
     drawer.id = 'phase-ai';
     drawer.hidden = true;
@@ -52,32 +131,111 @@
     drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-modal', 'true');
     drawer.setAttribute('aria-label', 'Phase AI chat');
-    document.body.append(launch, scrim, drawer);
+    document.body.append(scrim, drawer);
 
     log = drawer.querySelector('.pa-log');
     input = drawer.querySelector('.pa-input input');
     sendBtn = drawer.querySelector('.pa-send');
     leftEl = drawer.querySelector('.pa-left');
+    ringEl = drawer.querySelector('.pa-ring');
+    glowEl = drawer.querySelector('.pa-glow');
+    [arcA, arcB] = drawer.querySelectorAll('.pa-arc');
+    input.addEventListener('input', () => edgeKick(0.5));
+    input.addEventListener('focus', () => { edge.focus = true; });
+    input.addEventListener('blur', () => { edge.focus = false; });
 
-    launch.addEventListener('click', () => (S.open ? close() : open()));
-    launch.addEventListener('pointerenter', () => loadData().catch(() => {}), { once: true });
+    lip.addEventListener('click', () => (S.open ? close() : open()));
+    lip.addEventListener('pointerenter', () => loadData().catch(() => {}), { once: true });
     scrim.addEventListener('click', () => close());
     drawer.querySelector('.pa-close').addEventListener('click', () => close());
     drawer.querySelector('.pa-input').addEventListener('submit', (e) => { e.preventDefault(); const t = input.value; input.value = ''; submit(t); });
     drawer.addEventListener('keydown', trapTab);
     drawer.addEventListener('click', onLink);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.open) close(); });
-    addEventListener('popstate', () => close()); // Back closes it the same way as the X
-    // on a phone the full-screen panel shrinks to what the on-screen keyboard leaves visible
-    if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+    addEventListener('popstate', () => close()); // Back closes it with the same closing animation as the X
+    addEventListener('resize', () => S.open && place());
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => S.open && place());
+
+    // pull the grab handle up to close
+    const grab = drawer.querySelector('.pa-grab');
+    let y0 = null;
+    grab.addEventListener('pointerdown', (e) => { y0 = e.clientY; grab.setPointerCapture(e.pointerId); });
+    grab.addEventListener('pointerup', (e) => { if (y0 !== null && e.clientY - y0 < -40) close(); y0 = null; });
+    grab.addEventListener('click', () => close());
+
+    // the drawer grows and shrinks with the conversation: glide from the old height to the new one
+    let glide = null;
+    new MutationObserver(() => {
+      const now = drawer.offsetHeight;                       // a running glide shows its current height here
+      const live = !reduced && S.open && S.settled && drawer.dataset.state === "open";
+      const from = glide ? now : S.height;
+      if (glide) glide.cancel();
+      const to = S.height = drawer.offsetHeight;             // the new natural height
+      if (!live || from == null || Math.abs(to - from) < 3) return;
+      glide = drawer.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 480, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+      glide.onfinish = () => { glide = null; log.scrollTop = log.scrollHeight; };
+    }).observe(log, { childList: true, subtree: true });
 
     const prefetch = () => loadData().catch(() => {});
     if (window.requestIdleCallback) requestIdleCallback(prefetch, { timeout: 4000 }); else setTimeout(prefetch, 2500);
   }
 
-  function fit() {
-    if (!drawer) return;
-    if (S.open && fullScreen() && window.visualViewport) drawer.style.height = visualViewport.height + 'px'; else drawer.style.height = '';
+  // The light round the edge reacts like Bixby's: calm while idle, livelier as you type,
+  // full while Phase AI thinks, and it pulses when you send and when an answer arrives.
+  const edge = { e: 0, kick: 0, a: 0, t: 0, raf: 0, speakUntil: 0, focus: false, speak: false, n: 0, ema: 0, slow: 0, lite: 0 };
+  function edgeSet(e) {
+    ringEl.style.opacity = (0.55 + 0.45 * e).toFixed(2);
+    const g = e < 0.3 ? '0' : e < 0.65 ? '1' : '2';
+    if (drawer.dataset.glow !== g) drawer.dataset.glow = g;
+    arcB.style.opacity = Math.max(0, (e - 0.3) / 0.7).toFixed(2);       // a longer, softer tail joins in as the light gets livelier
+  }
+  function edgeTick(now) {
+    if (drawer.hidden) { edge.raf = 0; return; }
+    const ms = now - (edge.t || now);
+    const dt = Math.min(0.05, ms / 1000);
+    edge.t = now;
+    // frame-rate check: if a quarter of 120 frames in a row take longer than 33 ms, the machine is struggling, so the expensive
+    // effects are dropped (glass blur first, then the moving light). A few slow frames on a good machine change nothing.
+    if (++edge.n > 45) { edge.ema++; if (ms > 33) edge.slow++; }
+    if (edge.ema >= 120) { if (edge.slow > 30 && edge.lite < 2) { edge.lite++; drawer.dataset.lite = edge.lite; scrim.dataset.lite = edge.lite; } edge.ema = 0; edge.slow = 0; }
+    const speaking = now < edge.speakUntil;
+    const target = drawer.dataset.busy === '1' ? 0.95 : speaking ? 0.7 : edge.focus ? 0.4 : 0.2;
+    edge.e += (target - edge.e) * (1 - Math.exp(-dt * 3.5));
+    edge.kick *= Math.exp(-dt * 3);
+    const e = Math.min(1, edge.e + edge.kick * 0.5 + 0.04 * Math.sin(now / 800));
+    edge.a = (edge.a + dt * (20 + 300 * e)) % 360;
+    if (edge.lite < 2) {
+      arcA.style.transform = 'rotate(' + edge.a.toFixed(1) + 'deg)';
+      arcB.style.transform = 'rotate(' + (120 - edge.a * 0.7).toFixed(1) + 'deg)';
+    }
+    edgeSet(e);
+    if (speaking !== edge.speak) { edge.speak = speaking; drawer.dataset.speak = speaking ? '1' : '0'; }
+    edge.raf = requestAnimationFrame(edgeTick);
+  }
+  function edgeStart() {
+    edge.e = 0; edge.t = 0; edge.n = 0; edge.ema = 0; edge.slow = 0;
+    if (reduced) edgeSet(0.3); else if (!edge.raf) edge.raf = requestAnimationFrame(edgeTick);
+  }
+  const edgeKick = (k) => { edge.kick = Math.min(1.2, edge.kick + k); };
+
+  function place() {
+    // measured from the tab's RESTING height (--pa-h), not its bottom edge: while the peek is showing the tab is stretched taller, and it shrinks back as the chat opens
+    const rest = parseFloat(getComputedStyle(lip).getPropertyValue('--pa-h')) || lip.offsetHeight;
+    const top = Math.round(lip.getBoundingClientRect().top + rest + 10);
+    const vh = window.visualViewport ? visualViewport.height : innerHeight;
+    const keyboard = window.visualViewport && vh < innerHeight - 120;
+    const bottomGap = isPhone() && !keyboard ? 96 : 16;        // on phones keep the bottom tab bar visible
+    drawer.style.setProperty('--pa-top', top + 'px');
+    S.height = null;
+    const maxH = Math.max(260, vh - top - bottomGap);
+    drawer.style.setProperty('--pa-max', maxH + 'px');
+    drawer.style.setProperty('--pa-d', Math.ceil(Math.hypot(Math.min(680, innerWidth - (isPhone() ? 20 : 24)), maxH)) + 'px');   // big enough that the rotating light always covers the edge
+  }
+
+  const held = [];
+  function holdVideos(on) {
+    if (on) document.querySelectorAll('video').forEach((v) => { if (!v.paused) { v.pause(); held.push(v); } });
+    else held.splice(0).forEach((v) => v.play().catch(() => {}));
   }
 
   let closeTimer = 0;   // the pending "finish closing" step: a reopen or a second close replaces it, so an old close can never cut a newer one short
@@ -85,33 +243,39 @@
     if (S.open) return;
     clearTimeout(closeTimer);
     S.open = true;
+    lipHold(); peekAbort();
+    holdVideos(true);
+    place();
     scrim.hidden = false;
     requestAnimationFrame(() => scrim.classList.add('on'));
     drawer.hidden = false;
     drawer.dataset.state = 'open';
-    launch.setAttribute('aria-expanded', 'true');
+    lip.setAttribute('aria-expanded', 'true');
     lockScroll(true);
-    fit();
     S.session = S.session || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    edgeStart();
+    S.settled = false;
+    setTimeout(() => { S.settled = true; S.height = drawer.offsetHeight; }, 800);
     start();
-    setTimeout(() => { if (S.open && !fullScreen()) input.focus(); }, 200);
+    setTimeout(() => { if (S.open && !isPhone()) input.focus(); }, 350);
   }
 
   function close(immediate, keepFocus, after) {
     if (!S.open) return;
     S.open = false;
-    launch.setAttribute('aria-expanded', 'false');
+    lipRun();
+    lip.setAttribute('aria-expanded', 'false');
     scrim.classList.remove('on');
     const done = () => {
       if (S.open) return;
       drawer.hidden = true; drawer.dataset.state = 'closed'; scrim.hidden = true;
-      fit();
+      holdVideos(false);
       lockScroll(false);
-      if (!keepFocus && !immediate) launch.focus({ preventScroll: true });
+      if (!keepFocus && !immediate) lip.focus({ preventScroll: true });
       if (after) requestAnimationFrame(after);   // runs once the page can scroll again
     };
     if (immediate || reduced) done();
-    else { drawer.dataset.state = 'closing'; clearTimeout(closeTimer); closeTimer = setTimeout(done, 160); }
+    else { drawer.dataset.state = 'closing'; clearTimeout(closeTimer); closeTimer = setTimeout(done, 520); }
   }
 
   function trapTab(e) {
@@ -126,13 +290,13 @@
   // buttons that lead to a page or a section on this site: same page scrolls, another page lets the site's own navigation take over
   function onLink(e) {
     const a = e.target.closest('a[href]');
-    if (!a || a.target === '_blank') return;
+    if (!a || a.closest('.pa-form') && a.target === '_blank') return;
     const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin) return;
+    if (url.origin !== location.origin || a.target === '_blank') return;
     if (norm(url.pathname) === norm(location.pathname)) {
       e.preventDefault();
       const target = url.hash && document.querySelector(url.hash);
-      close(false, true, () => { if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); });
+      close(false, true, () => { if (target) window.lenis ? window.lenis.scrollTo(target, { offset: -100 }) : target.scrollIntoView({ behavior: 'smooth' }); });
     } else {
       close(true, true);
     }
@@ -154,32 +318,42 @@
     const n = el('div', 'pa-msg pa-user');
     n.textContent = text;
     log.appendChild(n);
+    edgeKick(0.9);
     S.msgs.push({ role: 'user', content: text });
     scrollLog();
   }
 
-  // an answer: plain paragraphs and bullet lists, then its buttons
+  // an answer: short text revealed word by word, then its buttons
   function addAI(text, opts = {}) {
     const wrap = el('div', 'pa-msg pa-ai');
     const lines = String(text).split('\n').map((l) => l.trim()).filter(Boolean);
-    let list = null;
-    lines.forEach((line) => {
-      if (/^[-•]\s+/.test(line)) { list = list || wrap.appendChild(el('ul')); list.appendChild(el('li')).textContent = line.replace(/^[-•]\s+/, ''); }
-      else { list = null; wrap.appendChild(el('p')).textContent = line; }
+    const total = lines.join(' ').split(/\s+/).length;
+    wrap.style.setProperty('--step', Math.max(12, Math.min(30, Math.round(1400 / total))) + 'ms');
+    let i = 0, list = null;
+    const words = (line, node) => line.split(/\s+/).forEach((w, k, arr) => {
+      const s = el('span', 'pa-w'); s.style.setProperty('--i', i++); s.textContent = w; node.appendChild(s);
+      if (k < arr.length - 1) node.appendChild(document.createTextNode(' '));
     });
-    if (opts.icon) wrap.insertBefore(el('div', 'pa-done', icon('checkmark')), wrap.firstChild);
+    lines.forEach((line) => {
+      if (/^[-•]\s+/.test(line)) { list = list || wrap.appendChild(el('ul')); words(line.replace(/^[-•]\s+/, ''), list.appendChild(el('li'))); }
+      else { list = null; words(line, wrap.appendChild(el('p'))); }
+    });
+    if (opts.icon) wrap.insertBefore(el('div', 'pa-done', CHECK), wrap.firstChild);
     log.appendChild(wrap);
     S.msgs.push({ role: 'assistant', content: text });
-    if (opts.actions && opts.actions.length) wrap.appendChild(actionRow(opts.actions));
-    if (opts.choices && opts.choices.length) wrap.appendChild(choiceRow(opts.choices));
-    if (opts.chips && opts.chips.length) wrap.appendChild(choiceRow(opts.chips));
+    const delay = reduced ? 0 : (i * (parseInt(wrap.style.getPropertyValue('--step'), 10) || 26)) / 1000 + 0.1;
+    edge.speakUntil = performance.now() + delay * 1000 + 500;
+    edgeKick(1);
+    if (opts.actions && opts.actions.length) wrap.appendChild(actionRow(opts.actions, delay));
+    if (opts.choices && opts.choices.length) wrap.appendChild(choiceRow(opts.choices, delay));
+    if (opts.chips && opts.chips.length) wrap.appendChild(choiceRow(opts.chips, delay));
     scrollLog();
     return wrap;
   }
 
   function showTyping() {
-    const n = el('div', 'pa-msg pa-typing', '<i></i><i></i><i></i>');
-    n.setAttribute('role', 'status'); n.setAttribute('aria-label', 'Phase AI is typing');
+    const n = el('div', 'pa-msg pa-typing', ORB + '<span class="pa-think">Thinking<i></i><i></i><i></i></span>');
+    n.setAttribute('role', 'status');
     log.appendChild(n); setBusy(true, 'turn'); scrollLog();
     return () => { n.remove(); setBusy(false, 'turn'); };
   }
@@ -189,21 +363,23 @@
     const a = S.data.actions[id];
     if (!a) return null;
     const label = a.label;
-    if (a.type === 'form') { const b = el('button', 'pa-chip is-primary'); b.textContent = label; b.type = 'button'; b.addEventListener('click', () => showForm()); return b; }
-    const n = el('a', 'pa-chip'); n.textContent = label;
+    if (a.type === 'form') { const b = el('button', 'pa-chip is-primary', label); b.type = 'button'; b.addEventListener('click', () => showForm()); return b; }
+    const n = el('a', 'pa-chip', label + ' <span aria-hidden="true">&rarr;</span>');
     if (a.type === 'whatsapp') { n.href = `${S.data.contact.whatsappLink}?text=${encodeURIComponent(whatsappMsg())}`; n.target = '_blank'; n.rel = 'noopener noreferrer'; }
     else if (a.type === 'email') n.href = `mailto:${S.data.contact.email}?subject=${encodeURIComponent('Enquiry from Phase AI chat')}&body=${encodeURIComponent(whatsappMsg())}`;
     else n.href = a.href;
     return n;
   }
-  function actionRow(ids) {
+  function actionRow(ids, delay) {
     const row = el('div', 'pa-chips');
+    row.style.setProperty('--delay', delay + 's');
     ids.forEach((id) => { const n = actionNode(id); if (n) row.appendChild(n); });
     return row;
   }
-  function choiceRow(items) {
+  function choiceRow(items, delay) {
     const row = el('div', 'pa-chips');
-    items.forEach((c) => { const b = el('button', 'pa-chip'); b.textContent = c.label; b.type = 'button'; b.addEventListener('click', () => ask(c)); row.appendChild(b); });
+    row.style.setProperty('--delay', delay + 's');
+    items.forEach((c) => { const b = el('button', 'pa-chip', c.label); b.type = 'button'; b.addEventListener('click', () => ask(c)); row.appendChild(b); });
     return row;
   }
 
@@ -218,12 +394,12 @@
 
   async function replyLocal(entry, hinglish) {
     const stop = showTyping();
-    await wait(500);   // a short beat, so the answer does not appear before the visitor has seen their own message
+    await wait(2000);   // stored answers feel considered, not instant
     stop();
     const text = hinglish && entry.hi ? entry.hi : entry.answer;
     const choices = entry.choices ? S.data.choices[entry.choices] : null;
     addAI(text, { actions: entry.actions, choices });
-    if (entry.openForm) setTimeout(() => showForm(true), reduced ? 0 : 300);
+    if (entry.openForm) setTimeout(() => showForm(true), reduced ? 0 : 500);
   }
 
   function limitReply(kind, hinglish) {
@@ -267,6 +443,7 @@
       updateLeft(typeof body.left === 'number' ? body.left : HOURLY_LIMIT - S.aiUsed.length);
       const actions = (body.actions || []).filter((id) => S.data.actions[id]);
       addAI(body.reply, { actions });
+      if (actions.includes('form') && !reduced) { /* the Start a project button is already shown with the reply */ }
       return;
     }
     if (status === 429 && body && body.error === 'limit') { updateLeft(0); return limitReply('limit', hinglish); }
@@ -287,8 +464,9 @@
       const starters = (d.starters[pageKey()] || d.starters.default).concat([{ label: 'Start a project', form: true }]);
       const first = addAI(greeting.answer, {});
       const row = el('div', 'pa-chips');
+      row.style.setProperty('--delay', '0.5s');
       starters.forEach((s) => {
-        const b = el('button', 'pa-chip' + (s.form ? ' is-primary' : '')); b.textContent = s.label;
+        const b = el('button', 'pa-chip' + (s.form ? ' is-primary' : ''), s.label);
         b.type = 'button';
         b.addEventListener('click', () => (s.form ? (clearChips(), addUser(s.label), showForm()) : ask(s)));
         row.appendChild(b);
@@ -327,7 +505,7 @@
     holder.appendChild(f);
     f.addEventListener('submit', (e) => sendForm(e, f, holder));
     scrollLog();
-    setTimeout(() => f.querySelector('#pa-name').focus({ preventScroll: true }), 150);
+    setTimeout(() => f.querySelector('#pa-name').focus({ preventScroll: true }), 300);
   }
 
   async function sendForm(e, f, holder) {
@@ -353,7 +531,7 @@
       setBusy(false, 'form');
       delete f.dataset.sending; btn.disabled = false; btn.textContent = 'Send to the team';
       err.hidden = false; err.textContent = 'That did not go through. Please try again, or message the team directly.';
-      holder.appendChild(actionRow(['whatsapp', 'email']));
+      holder.appendChild(actionRow(['whatsapp', 'email'], 0));
       scrollLog();
       return;
     }
