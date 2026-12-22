@@ -27,7 +27,7 @@ const fresh = async (b, path, opts = {}) => {
 
   // 2. scroll lock: the chat holds it while open and releases it when closed
   { const { ctx, pg } = await fresh(b, '/work');
-    const ov = () => pg.evaluate(() => document.body.style.overflow);
+    const ov = () => pg.evaluate(() => document.documentElement.style.overflow);
     await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
     rep((await ov()) === 'hidden', `scroll lock: chat open -> page overflow "${await ov()}" (must be hidden)`);
     await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
@@ -42,7 +42,7 @@ const fresh = async (b, path, opts = {}) => {
       setTimeout(() => res({ hidden: d.hidden, state: d.dataset.state }), 560); }));
     rep(mid.state === 'closing' && !mid.hidden, `chat: close, reopen, close quickly -> at 560 ms the drawer is "${mid.state}", hidden=${mid.hidden} (second close must still be playing)`);
     await pg.waitForTimeout(900);
-    const end = await pg.evaluate(() => ({ hidden: document.getElementById('phase-ai').hidden, ov: document.body.style.overflow }));
+    const end = await pg.evaluate(() => ({ hidden: document.getElementById('phase-ai').hidden, ov: document.documentElement.style.overflow }));
     rep(end.hidden && end.ov === '', `chat: ends closed and unlocked (hidden=${end.hidden}, overflow "${end.ov}")`);
     await ctx.close(); }
 
