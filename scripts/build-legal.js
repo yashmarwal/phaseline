@@ -109,7 +109,8 @@ fs.writeFileSync(path.join(root, 'public/404.html'), render({
       <span class="label">Error 404</span>
       <h1 class="h1">Page not found</h1>
       <p class="lead">That page does not exist. Try one of these instead.</p>
-      <div class="btns" style="margin-top:28px">
+      <h2 class="label" style="margin-top:28px">Pages you may want</h2>
+      <div class="btns">
         <a class="btn btn-primary" href="/">Home</a>
         <a class="btn btn-secondary" href="/services">Services</a>
         <a class="btn btn-secondary" href="/work">Work</a>

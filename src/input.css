@@ -301,7 +301,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
   .fc-chain { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
   .fc-chain > li + li::before { left: -36px; top: 50%; width: 36px; height: 1px; }
   .fc-chain > li + li::after { left: -9px; top: calc(50% - 5px); border: 5px solid transparent; border-left: 7px solid var(--muted); border-right: 0; }
-  .is-solution .fc-chain > li + li::after { border-left-color: var(--blue); }
+  .is-solution .fc-chain > li + li::after { border-top-color: transparent; border-left-color: var(--blue); }
   .fc-fan > ul { position: relative; }
   .fc-fan > ul > li { position: relative; }
   .fc-fan > ul > li::before { content: ""; position: absolute; left: -14px; top: 50%; width: 14px; height: 1px; background: #8FB0DA; }
