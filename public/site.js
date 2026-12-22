@@ -83,6 +83,56 @@
       });
     }
 
+    // home: "problem to launch" shows one step at a time with its picture; it moves on every 6 seconds until the visitor picks a step
+    clearInterval(window.__storyTimer);
+    const story = document.getElementById('story');
+    if (story) {
+      const items = [...story.querySelectorAll('.flow > li')], panels = [...story.querySelectorAll('.sv')];
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cur = 0, picked = false;
+      const show = (i, focus) => {
+        cur = i;
+        items.forEach((li, k) => {
+          const on = k === i;
+          li.classList.toggle('active', on);
+          li.querySelector('[role=tab]').setAttribute('aria-selected', String(on));
+          li.querySelector('[role=tab]').tabIndex = on ? 0 : -1;
+          panels[k].classList.toggle('on', on);
+        });
+        if (focus) items[i].querySelector('[role=tab]').focus();
+      };
+      items.forEach((li, k) => {
+        const h = li.querySelector('h3');
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'st-' + k; b.setAttribute('aria-controls', 'sv-' + k);
+        b.textContent = h.textContent; h.textContent = ''; h.appendChild(b);
+        li.setAttribute('role', 'presentation');
+        panels[k].setAttribute('role', 'tabpanel'); panels[k].setAttribute('aria-labelledby', 'st-' + k);
+        li.addEventListener('click', () => { picked = true; story.classList.remove('auto'); show(k); });
+        b.addEventListener('keydown', (e) => {
+          const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (d) { e.preventDefault(); picked = true; story.classList.remove('auto'); show((cur + d + items.length) % items.length, true); }
+        });
+      });
+      story.querySelector('.flow').setAttribute('role', 'tablist');
+      story.classList.add('on');
+      show(0);
+      if (!reduced && 'IntersectionObserver' in window) {
+        let seen = false;
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+          seen = e.isIntersecting;
+          if (seen && !picked) { story.classList.add('auto'); show(cur); }
+        }), { threshold: 0.4 });
+        io.observe(story);
+        story.addEventListener('focusin', () => story.classList.add('hold'));
+        story.addEventListener('focusout', () => story.classList.remove('hold'));
+        window.__storyTimer = setInterval(() => {
+          if (picked || !seen || story.matches(':hover, .hold') || document.hidden) return;
+          show((cur + 1) % items.length);
+        }, 6000);
+      }
+    }
+
     // services comparison: one service column at a time on phones
     const matrix = document.getElementById('matrix');
     const tabs = document.querySelectorAll('#matrix-tabs [data-tier]');
