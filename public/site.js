@@ -66,7 +66,22 @@
       document.querySelectorAll('main article[data-category]').forEach((a) => {
         a.hidden = !(cat === 'all' || a.dataset.category.includes(cat));
       });
+      const more = document.getElementById('more-situations');
+      if (more) more.hidden = cat !== 'all';   // the extra situations belong to no single industry
     }));
+
+    // flow diagrams are readable as they are; each one that starts below the fold draws its boxes in order, once, as it scrolls into view
+    const fcs = document.querySelectorAll('.fc');
+    if (fcs.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.15 });
+      fcs.forEach((f) => {
+        if (f.getBoundingClientRect().top < innerHeight * 0.85) return;
+        let i = 0;
+        f.querySelectorAll('.fc-chain > li, .fc-bridge').forEach((n) => n.style.setProperty('--i', i++));
+        f.classList.add('fc-armed');
+        io.observe(f);
+      });
+    }
 
     // services comparison: one service column at a time on phones
     const matrix = document.getElementById('matrix');
