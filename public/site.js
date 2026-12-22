@@ -14,7 +14,9 @@
   const scrollHolders = new Set();
   window.lockScroll = function (who, on) {
     if (on) scrollHolders.add(who); else scrollHolders.delete(who);
-    document.body.style.overflow = scrollHolders.size ? 'hidden' : '';
+    // the page itself (<html>) is the scroller, so that is what is locked. The body is left alone: giving it overflow:hidden turns it into its own
+    // scroll box, and the sticky header then scrolls away with the page instead of staying put.
+    document.documentElement.style.overflow = scrollHolders.size ? 'hidden' : '';
   };
 
   // ---------- toast ----------
@@ -389,12 +391,12 @@
 
   // an open thank-you dialog or the chat panel gets its own history entry, so Back closes it first and leaves the page where it is
   const overlayOpen = () => {
-    const c = document.getElementById('confirmation-modal');
-    return !!(c && !c.hidden) || document.getElementById('phase-ai')?.dataset.state === 'open';
+    const c = document.getElementById('confirmation-modal'), m = menu();
+    return !!(c && !c.hidden) || !!(m && !m.hidden) || document.getElementById('phase-ai')?.dataset.state === 'open';   // the phone menu counts too, so Back closes it instead of leaving the site
   };
   let overlayWasOpen = false;
   new MutationObserver((recs) => {
-    if (!recs.some((r) => ['confirmation-modal', 'phase-ai'].includes(r.target.id))) return;
+    if (!recs.some((r) => ['confirmation-modal', 'phase-ai', 'menu'].includes(r.target.id))) return;
     const open = overlayOpen();
     if (open && !overlayWasOpen) {
       saveY();
@@ -461,7 +463,7 @@
   addEventListener('popstate', (e) => {
     if (resolveBack) { resolveBack(); resolveBack = null; overlayBack = null; }
     // Back on an open dialog closes it (the chat panel closes itself); the page stays where it was
-    if (location.pathname === lastPath) { closeConfirmationModal(); return; }
+    if (location.pathname === lastPath) { closeConfirmationModal(); setMenu(false); return; }
     go(location.href, false, (e.state && e.state.y) || 0);
   });
 

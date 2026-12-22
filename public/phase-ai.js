@@ -80,7 +80,7 @@
   const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
   const norm = (p) => p.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
   const pageKey = () => { const p = norm(location.pathname).replace(/^\//, ''); return ['services', 'work', 'process', 'contact'].includes(p) ? p : 'default'; };
-  const lockScroll = (on) => (window.lockScroll ? window.lockScroll('chat', on) : (document.body.style.overflow = on ? 'hidden' : ''));   // shared lock: see site.js
+  const lockScroll = (on) => (window.lockScroll ? window.lockScroll('chat', on) : (document.documentElement.style.overflow = on ? 'hidden' : ''));   // shared lock: see site.js
   const isPhone = () => matchMedia('(max-width: 767px)').matches;
 
   function loadData() {
@@ -155,7 +155,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.open) close(); });
     addEventListener('popstate', () => close()); // Back closes it with the same closing animation as the X
     addEventListener('resize', () => S.open && place());
-    if (window.visualViewport) visualViewport.addEventListener('resize', () => S.open && place());
+    if (window.visualViewport) ['resize', 'scroll'].forEach((ev) => visualViewport.addEventListener(ev, () => S.open && place()));   // the keyboard opening or the page panning moves what is visible
 
     // pull the grab handle up to close
     const grab = drawer.querySelector('.pa-grab');
@@ -220,14 +220,16 @@
   const edgeKick = (k) => { edge.kick = Math.min(1.2, edge.kick + k); };
 
   function place() {
-    // the launcher is a floating pill, so the chat opens just under the header
-    const top = Math.round(lip.parentElement.getBoundingClientRect().bottom + 8);
-    const vh = window.visualViewport ? visualViewport.height : innerHeight;
-    const keyboard = window.visualViewport && vh < innerHeight - 120;
+    // the launcher is a floating pill, so the chat opens just under the header, and it always stays inside the part of the screen you can see:
+    // below the header (or below the top edge of the visible area when the phone keyboard has panned the page) and above the bottom edge
+    const vv = window.visualViewport;
+    const vTop = vv ? vv.offsetTop : 0;
+    const vh = vv ? vv.height : innerHeight;
     const bottomGap = 16;
+    const top = Math.max(Math.round(lip.parentElement.getBoundingClientRect().bottom + 8), Math.round(vTop + 8));
     drawer.style.setProperty('--pa-top', top + 'px');
     S.height = null;
-    const maxH = Math.max(260, vh - top - bottomGap);
+    const maxH = Math.max(200, Math.floor(vTop + vh - top - bottomGap));
     drawer.style.setProperty('--pa-max', maxH + 'px');
     drawer.style.setProperty('--pa-d', Math.ceil(Math.hypot(Math.min(440, innerWidth - (isPhone() ? 32 : 48)), maxH)) + 'px');   // big enough that the rotating light always covers the edge
   }

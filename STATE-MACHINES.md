@@ -6,7 +6,7 @@ The site has no framework, so its "state" lives in booleans, CSS classes, `data-
 
 1. **One owner per piece of state.** If two places can set it, give each its own name in a set or counter (see scroll lock and chat busy) instead of a shared boolean.
 2. **Anything that finishes later must check it is still wanted.** A fetch or timer that completes after the user moved on must stop quietly (see page swap, chat close).
-3. **Overlays use the shared scroll lock**, `window.lockScroll(name, on)` in `public/site.js`. Never set `document.body.style.overflow` directly.
+3. **Overlays use the shared scroll lock**, `window.lockScroll(name, on)` in `public/site.js`. It locks the page scroller (`<html>`), never the body: a body with overflow hidden becomes its own scroll box and the sticky header scrolls away. Never set overflow on either directly.
 4. **Reduced motion** is read once when `phase-ai.js` loads. The rest of the site has no scripted motion (hover and focus transitions are CSS only).
 
 ## The machines

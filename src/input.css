@@ -95,7 +95,7 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .strip .grp { display: flex; align-items: center; gap: 24px; }
 @media (min-width: 900px) { .strip { display: block; } }
 
-.site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.98); border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
 .site-header .bar { display: flex; align-items: center; height: 64px; gap: 32px; }
 @media (min-width: 1024px) { .site-header .bar { height: 72px; } }
 .wordmark { display: block; flex: none; height: 30px; width: calc(30px * 3.138); background: url("/logo/logo-ink.svg") no-repeat left center / contain; font-size: 0; color: transparent; overflow: hidden; }
@@ -295,15 +295,16 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .clients { padding-block: 28px; background: var(--tint); border-block: 1px solid var(--line); }
 .clients .wrap { display: flex; flex-direction: column; gap: 12px 40px; }
 .clients p { margin: 0; font-size: 14px; color: var(--muted); font-weight: 500; }
-.clients-track { min-width: 0; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-.clients-run { display: flex; width: max-content; animation: clients-scroll 34s linear infinite; }
+.clients-track { min-width: 0; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.clients-run { display: flex; width: max-content; animation: clients-scroll 48s linear infinite; }
 .clients-run:hover, .clients-run:focus-within { animation-play-state: paused; }
-.clients ul { display: flex; flex: none; gap: 0 32px; padding: 0 32px 0 0; list-style: none; margin: 0; }
+.clients ul { display: flex; flex: none; align-items: center; gap: 0 56px; padding: 0 56px 0 0; list-style: none; margin: 0; }
 .clients li { white-space: nowrap; }
 @keyframes clients-scroll { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .clients-run { animation: none; width: auto; flex-wrap: wrap; } .clients ul[aria-hidden] { display: none; } .clients ul { flex-wrap: wrap; gap: 8px 32px; } .clients-track { -webkit-mask-image: none; mask-image: none; } }
-.clients a { font-weight: 600; color: var(--ink); font-size: 17px; }
-.clients a:hover { color: var(--blue); }
+/* the names are big, bold and muted, and fade out towards both edges (a muted grey that still reads at 3:1 on this large type) */
+.clients a { font-weight: 700; color: #6F7A8C; font-size: clamp(1.5rem, 1rem + 1.7vw, 2.125rem); letter-spacing: -0.025em; line-height: 1.2; transition: color .2s; }
+.clients a:hover { color: var(--ink); }
 @media (min-width: 1024px) { .clients .wrap { flex-direction: row; align-items: center; } .clients p { flex: none; } }
 
 /* ---------- the phase line: problem to launch ---------- */
