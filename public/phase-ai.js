@@ -47,17 +47,18 @@
       lipTxt.classList.add('pre'); void lipTxt.offsetWidth; lipTxt.classList.remove('out', 'pre');   // the new line rises into place
     }, 200);
   }
-  function lipNext() { lipI = (lipI + 1) % LIP_LINES.length; lipSet(LIP_LINES[lipI]); }
+  function lipNext() { /* the launcher is a floating pill with one fixed label, so the line no longer rotates */ }
   function lipShow() {
     lip.classList.remove('wait');
-    if (!reduced) { lip.classList.add('reveal'); setTimeout(() => lip.classList.remove('reveal'), 1500); lipI = 0; lipTxt.textContent = LIP_LINES[0]; lipRun(); }
+    lipTxt.textContent = 'Ask Phase AI';   // a floating pill with one fixed label
+    if (!reduced) { lip.classList.add('reveal'); setTimeout(() => lip.classList.remove('reveal'), 1500); }
   }
 
   // The peek: 5 s after every page load (every visit, every refresh) the tab opens downward to greet the visitor and show where to click, then closes (3 s in all).
   // Seven fine brass lines run edge to edge behind the message: they start out of phase and slide in to lock around it. Two plain lines of text, each readable for over a second.
   // Not with reduced motion, not if the chat is open or has been used, and while the pointer is on it the close waits for the pointer to leave.
   function peekStart() {
-    if (reduced || peeking || !lip || S.open || S.started || lip.classList.contains('wait') || document.hidden) return;
+    if (/* no peek: the launcher is a fixed floating pill */ true || reduced || peeking || !lip || S.open || S.started || lip.classList.contains('wait') || document.hidden) return;
     peeking = true; lipHold(); lipSet('Chat with Phase AI');
     peekSub.textContent = PEEK_SUB[0];
     lip.classList.add('peek');
@@ -219,17 +220,16 @@
   const edgeKick = (k) => { edge.kick = Math.min(1.2, edge.kick + k); };
 
   function place() {
-    // measured from the tab's RESTING height (--pa-h), not its bottom edge: while the peek is showing the tab is stretched taller, and it shrinks back as the chat opens
-    const rest = parseFloat(getComputedStyle(lip).getPropertyValue('--pa-h')) || lip.offsetHeight;
-    const top = Math.round(lip.getBoundingClientRect().top + rest + 10);
+    // the launcher is a floating pill, so the chat opens just under the header
+    const top = Math.round(lip.parentElement.getBoundingClientRect().bottom + 8);
     const vh = window.visualViewport ? visualViewport.height : innerHeight;
     const keyboard = window.visualViewport && vh < innerHeight - 120;
-    const bottomGap = isPhone() && !keyboard ? 96 : 16;        // on phones keep the bottom tab bar visible
+    const bottomGap = 16;
     drawer.style.setProperty('--pa-top', top + 'px');
     S.height = null;
     const maxH = Math.max(260, vh - top - bottomGap);
     drawer.style.setProperty('--pa-max', maxH + 'px');
-    drawer.style.setProperty('--pa-d', Math.ceil(Math.hypot(Math.min(680, innerWidth - (isPhone() ? 20 : 24)), maxH)) + 'px');   // big enough that the rotating light always covers the edge
+    drawer.style.setProperty('--pa-d', Math.ceil(Math.hypot(Math.min(440, innerWidth - (isPhone() ? 32 : 48)), maxH)) + 'px');   // big enough that the rotating light always covers the edge
   }
 
   const held = [];

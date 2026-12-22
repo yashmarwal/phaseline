@@ -8,7 +8,7 @@ const path = require('path');
 const { render } = require('./lib-layout.js');
 
 const root = path.join(__dirname, '..');
-const pages = ['index', 'work', 'services', 'process', 'about', 'contact'];
+const pages = ['index', 'work', 'services', 'solutions', 'process', 'about', 'contact'];
 
 for (const name of pages) {
   const raw = fs.readFileSync(path.join(root, 'content/pages', name + '.html'), 'utf8').replace(/\r\n/g, '\n');

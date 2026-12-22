@@ -16,39 +16,40 @@ description: Phaseline Technologies builds websites, business systems and custom
           </div>
         </div>
         <div class="hero-right">
-          <div class="hero-visual" role="img" aria-label="An example of how an enquiry travels: a quote request form on a website, the enquiry listed in the admin panel, and the WhatsApp message that reaches your team">
+          <div class="hero-visual" role="img" aria-label="An example of a connected order workflow: an enquiry moves through quote, approval, production, dispatch and invoice on one board, with automatic rules and alerts to the buyer and your team">
             <div class="hero-frame" aria-hidden="true">
               <div class="hero-bar"><i></i><i></i><i></i><span></span></div>
               <div class="hero-page">
-                <div class="hero-site"><b>Your business</b><span>Catalogue</span><span>About</span><span>Contact</span></div>
-                <div class="hero-form">
-                  <div class="hero-ft">Request a quote</div>
-                  <div class="hero-field"><small>Product</small><div>Cotton lycra, 220 GSM</div></div>
-                  <div class="hero-two">
-                    <div class="hero-field"><small>Quantity</small><div>400 kg</div></div>
-                    <div class="hero-field"><small>City</small><div>Ludhiana</div></div>
-                  </div>
-                  <div class="hero-send">Send enquiry</div>
+                <div class="ops-top"><b>Operations</b><div><span class="on">Orders</span><span>Stock</span><span>Dispatch</span><span>Accounts</span><span>Reports</span></div></div>
+                <ol class="ops-flow"><li class="done"><i><svg class="ic"><use href="/icons.svg#i-checkmark"/></svg></i>Enquiry</li><li class="done"><i><svg class="ic"><use href="/icons.svg#i-checkmark"/></svg></i>Quote</li><li class="now"><i></i>Approval</li><li class=""><i></i>Dispatch</li><li class=""><i></i>Invoice</li></ol>
+                <div class="ops-board">
+                  <div class="ops-col"><div class="ops-h">New</div><div class="ops-card"><b>Quote request</b><span>Cotton lycra · Ludhiana</span><div class="ops-meta"><small>Sales</small><em class="is-new">New</em></div></div><div class="ops-card"><b>Bulk order</b><span>Printed cotton · Surat</span><div class="ops-meta"><small>Sales</small><em class="is-new">New</em></div></div></div>
+                  <div class="ops-col"><div class="ops-h">Quoted</div><div class="ops-card"><b>Order 2038</b><span>Knit fabric · Tiruppur</span><div class="ops-meta"><small>Sales</small><em class="is-wait">Sent</em></div></div><div class="ops-card"><b>Order 2036</b><span>Rib trims · Delhi</span><div class="ops-meta"><small>Sales</small><em class="is-follow">Chase</em></div></div></div>
+                  <div class="ops-col"><div class="ops-h">In production</div><div class="ops-card"><b>Order 2031</b><span>Yarn dyed · Panipat</span><div class="ops-meta"><small>Stores</small><em class="is-follow">Approval</em></div></div><div class="ops-card"><b>Order 2029</b><span>Fleece · Ludhiana</span><div class="ops-meta"><small>Mill</small><em class="is-done">On track</em></div></div></div>
+                  <div class="ops-col"><div class="ops-h">Dispatched</div><div class="ops-card"><b>Order 2024</b><span>Cotton lycra · Mumbai</span><div class="ops-meta"><small>Accounts</small><em class="is-done">Invoiced</em></div></div><div class="ops-card"><b>Order 2022</b><span>Jersey · Kolkata</span><div class="ops-meta"><small>Dispatch</small><em class="is-done">Done</em></div></div></div>
                 </div>
+                <div class="ops-foot">Synced with stock, dispatch and accounts</div>
               </div>
             </div>
             <div class="hero-card hero-enq" aria-hidden="true">
-              <div class="hero-ch"><i></i><b>Enquiries</b><span>Today</span></div>
+              <div class="hero-ch"><i></i><b>Rules that run themselves</b></div>
               <ul>
-                <li><div><b>Quote request</b><span>Cotton lycra · 400 kg</span></div><em class="is-new">New</em></li>
-                <li><div><b>Bulk order</b><span>Printed cotton · 500 m</span></div><em class="is-follow">Follow up</em></li>
-                <li><div><b>Factory visit</b><span>Saturday, 11:00</span></div><em class="is-done">Booked</em></li>
+                <li><svg class="ic"><use href="/icons.svg#i-checkmark-filled"/></svg><span>Enquiry goes to the right sales owner</span></li>
+                <li><svg class="ic"><use href="/icons.svg#i-checkmark-filled"/></svg><span>Stock is checked before every quote</span></li>
+                <li><svg class="ic"><use href="/icons.svg#i-checkmark-filled"/></svg><span>Large orders wait for approval</span></li>
+                <li><svg class="ic"><use href="/icons.svg#i-checkmark-filled"/></svg><span>Invoice reaches accounts on dispatch</span></li>
               </ul>
             </div>
             <div class="hero-card hero-wa" aria-hidden="true">
-              <div class="hero-wh"><svg class="ic"><use href="/icons.svg#i-whatsapp"/></svg><div><b>Website enquiry</b><span>via your site</span></div></div>
-              <div class="hero-wb">
-                <div class="hero-msg"><b>New quote request</b><span>Product: Cotton lycra, 220 GSM</span><span>Quantity: 400 kg</span><span>City: Ludhiana</span><time>10:42</time></div>
-                <div class="hero-msg is-out"><span>Thanks, sending the rate card now.</span><time>10:44</time></div>
-              </div>
+              <div class="hero-wh"><svg class="ic"><use href="/icons.svg#i-whatsapp"/></svg><div><b>Alerts sent</b><span>As each step completes</span></div></div>
+              <ul class="ops-alerts">
+                <li><svg class="ic"><use href="/icons.svg#i-whatsapp"/></svg><span><b>Buyer</b>Order confirmed on WhatsApp</span></li>
+                <li><svg class="ic"><use href="/icons.svg#i-email"/></svg><span><b>Accounts</b>Invoice ready to send</span></li>
+                <li><svg class="ic"><use href="/icons.svg#i-phone"/></svg><span><b>Warehouse</b>Pack and dispatch today</span></li>
+              </ul>
             </div>
           </div>
-          <p class="hero-cap">An example of how an enquiry travels. Sample details, not a client site.</p>
+          <p class="hero-cap">An example of a connected order workflow. Sample details, not a client system.</p>
         </div>
       </div>
     </div>
@@ -68,12 +69,17 @@ description: Phaseline Technologies builds websites, business systems and custom
         <svg class="ic" aria-hidden="true"><use href="/icons.svg#i-flag"/></svg>
         <div><div class="t" role="heading" aria-level="2">Yours the Day You Launch</div><p>Everything we build is yours at launch, with no lock-in</p></div>
       </div>
+      <div>
+        <svg class="ic" aria-hidden="true"><use href="/icons.svg#i-task-complete"/></svg>
+        <div><div class="t" role="heading" aria-level="2">MSME Registered</div><p>Phaseline is a registered MSME business in India</p></div>
+      </div>
     </div>
   </section>
 
   <section class="clients" aria-label="Clients">
     <div class="wrap">
       <p>Trusted by Indian B2B businesses</p>
+      <div class="clients-track"><div class="clients-run">
       <ul>
         <li><a href="/work#mapps">Mapps Creation</a></li>
         <li><a href="/work#tanish">Tanish Creation</a></li>
@@ -82,14 +88,26 @@ description: Phaseline Technologies builds websites, business systems and custom
         <li><a href="/work#fitness">Fitness Future Gym</a></li>
         <li><a href="/work#ins">INS Overseas</a></li>
       </ul>
+      <ul aria-hidden="true">
+        <li><a tabindex="-1" href="/work#mapps">Mapps Creation</a></li>
+        <li><a tabindex="-1" href="/work#tanish">Tanish Creation</a></li>
+        <li><a tabindex="-1" href="/work#taj">Taj Attire</a></li>
+        <li><a tabindex="-1" href="/work#qotn">QOTN</a></li>
+        <li><a tabindex="-1" href="/work#fitness">Fitness Future Gym</a></li>
+        <li><a tabindex="-1" href="/work#ins">INS Overseas</a></li>
+      </ul>
+      </div></div>
     </div>
   </section>
 
   <section class="sec" id="how">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="label">How a project goes</span>
-        <h2 class="h2">From problem to launch.</h2>
+      <div class="sec-head split">
+        <div>
+          <span class="label">How a project goes</span>
+          <h2 class="h2">From problem to launch.</h2>
+        </div>
+        <p><a class="more" href="/solutions">See the problems we solve →</a></p>
       </div>
       <div class="story" id="story">
         <ol class="flow">
@@ -120,14 +138,15 @@ description: Phaseline Technologies builds websites, business systems and custom
       </ol>
         <div class="story-vis" aria-hidden="true">
           <div class="sv" id="sv-0">
-            <div class="sv-site">
-              <div class="sv-sbar"><b>Company</b><span>Home</span><span>Products</span><span>Contact</span></div>
-              <div class="sv-shero"><i></i><i></i></div>
-              <div class="sv-scards"><i></i><i></i><i></i></div>
+            <div class="sv-win sv-narrow">
+              <div class="sv-wh"><b>How the work runs today</b><span>Sample</span></div>
+              <ul class="sv-src">
+                <li><svg class="ic"><use href="/icons.svg#i-document"/></svg><div><b>Order sheets</b><span>Updated by hand</span></div><em class="is-warn">Out of date</em></li>
+                <li><svg class="ic"><use href="/icons.svg#i-chat"/></svg><div><b>Chat groups</b><span>Status lost in messages</span></div><em class="is-warn">Scattered</em></li>
+                <li><svg class="ic"><use href="/icons.svg#i-phone"/></svg><div><b>Follow-ups</b><span>Done from memory</span></div><em class="is-warn">Missed</em></li>
+                <li><svg class="ic"><use href="/icons.svg#i-report"/></svg><div><b>Weekly reports</b><span>Copied together by hand</span></div><em class="is-warn">Slow</em></li>
+              </ul>
             </div>
-            <span class="sv-note n1">Old price list</span>
-            <span class="sv-note n2">Calls missed</span>
-            <span class="sv-note n3">Enquiries in a spreadsheet</span>
           </div>
           <div class="sv" id="sv-1">
             <div class="sv-check">
@@ -141,31 +160,33 @@ description: Phaseline Technologies builds websites, business systems and custom
           </div>
           <div class="sv" id="sv-2">
             <div class="sv-build">
-              <div class="hero-frame">
-                <div class="hero-bar"><i></i><i></i><i></i><span></span></div>
-                <div class="hero-page">
-                  <div class="hero-site"><b>Your business</b><span>Catalogue</span><span>Contact</span></div>
-                  <div class="hero-form"><div class="hero-ft">Request a quote</div><div class="hero-field"><small>Product</small><div>Cotton lycra, 220 GSM</div></div></div>
-                </div>
-              </div>
-              <div class="hero-card sv-admin">
-                <div class="hero-ch"><i></i><b>Enquiries</b><span>Today</span></div>
-                <ul>
-                  <li><div><b>Quote request</b><span>Cotton lycra · 400 kg</span></div><em class="is-new">New</em></li>
-                  <li><div><b>Bulk order</b><span>Printed cotton · 500 m</span></div><em class="is-follow">Follow up</em></li>
+              <div class="sv-win">
+                <div class="sv-wh"><b>What we are building</b><span>Sample</span></div>
+                <ul class="sv-prog">
+                  <li><svg class="ic"><use href="/icons.svg#i-application"/></svg><div><b>Website</b><span>Designed around your brand</span></div><em class="is-done">Ready</em></li>
+                  <li><svg class="ic"><use href="/icons.svg#i-dashboard"/></svg><div><b>Admin panel</b><span>Orders, customers and stock</span></div><em class="is-follow">In review</em></li>
+                  <li><svg class="ic"><use href="/icons.svg#i-task-view"/></svg><div><b>Order tracking</b><span>Status and reminders on every order</span></div><em class="is-new">Building</em></li>
+                  <li><svg class="ic"><use href="/icons.svg#i-bot"/></svg><div><b>Assistant</b><span>Answers from your own information</span></div><em class="is-wait">Testing</em></li>
                 </ul>
+              </div>
+              <div class="sv-admin">
+                <div class="sv-ah"><i></i><b>Team access</b><span>Own login for each</span></div>
+                <div class="sv-chips"><span>Owner</span><span>Sales</span><span>Accounts</span></div>
               </div>
             </div>
           </div>
           <div class="sv" id="sv-3">
             <div class="sv-phone">
-              <div class="hero-wh"><svg class="ic"><use href="/icons.svg#i-whatsapp"/></svg><div><b>Website enquiry</b><span>via your site</span></div></div>
-              <div class="hero-wb">
-                <div class="hero-msg"><b>New quote request</b><span>Product: Cotton lycra, 220 GSM</span><span>Quantity: 400 kg</span><span>City: Ludhiana</span><time>10:42</time></div>
-                <div class="hero-msg is-out"><span>Thanks, sending the rate card now.</span><time>10:44</time></div>
+              <div class="sv-lock"><b>10:42</b><span>Today</span></div>
+              <div class="sv-notifs">
+                <div class="sv-n"><i class="wa"><svg class="ic"><use href="/icons.svg#i-whatsapp"/></svg></i><div><b>New enquiry</b><span>From your website, just now</span></div></div>
+                <div class="sv-n"><i class="in"><svg class="ic"><use href="/icons.svg#i-email"/></svg></i><div><b>Invoice ready</b><span>Sent to accounts</span></div></div>
+                <div class="sv-n"><i class="in"><svg class="ic"><use href="/icons.svg#i-renew"/></svg></i><div><b>Payment due tomorrow</b><span>Reminder sent to the buyer</span></div></div>
+                <div class="sv-n"><i class="in"><svg class="ic"><use href="/icons.svg#i-task-view"/></svg></i><div><b>Order shipped</b><span>Status updated for the team</span></div></div>
               </div>
             </div>
           </div>
+          <p class="sv-cap">Sample details, for illustration.</p>
         </div>
       </div>
     </div>

@@ -12,7 +12,8 @@
     "alternateName": "Phaseline Technologies",
     "sameAs": [
       "https://www.linkedin.com/company/phaseline-technologies/",
-      "https://www.instagram.com/phaseline.in/"
+      "https://www.instagram.com/phaseline.in/",
+      "https://x.com/Phaseline_in"
     ]
   },
   "pages": [
@@ -46,6 +47,14 @@
           "description": "Purpose-built software for the problem no off-the-shelf tool solves."
         }
       ]
+    },
+    {
+      "path": "/solutions",
+      "file": "solutions",
+      "type": "WebPage",
+      "crumb": "Solutions",
+      "itemsFromHeadings": "h3",
+      "itemsName": "Problems Phaseline solves for Indian B2B businesses"
     },
     {
       "path": "/process",

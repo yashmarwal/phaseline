@@ -6,7 +6,7 @@
 
   // Web3Forms access key (public by design; it can only send to the email it was created for). Set it in site.config.json, then run npm run config.
   const WEB3FORMS_KEY = '9e12a97a-d2f2-420a-820b-17f3acac00eb';
-  const ICONS = '/icons.svg#i-';
+  const ICONS = '#i-';   // the icon set is inlined in every page (scripts/inline-icons.js)
   const icon = (name, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="${ICONS}${name}"/></svg>`;
 
   // STATE "scroll lock": the page scrolls only while nothing holds the lock. Every overlay (thank-you dialog, chat panel on phones) holds it under its own name,
@@ -43,17 +43,25 @@
   // ---------- header: current page, phone menu ----------
   const menu = () => document.getElementById('menu');
   const menuBtn = () => document.querySelector('.menu-btn');
+  // The menu slides down to open and up to close: on close it keeps the "closing" class for the length of the slide, then hides.
+  const menuOpen = () => { const m = menu(); return !!m && !m.hidden && !m.classList.contains('closing'); };
+  let menuTimer = 0;
   function setMenu(open) {
     const m = menu(), b = menuBtn();
     if (!m || !b) return;
-    m.hidden = !open;
+    clearTimeout(menuTimer);
+    if (open) { m.hidden = false; m.classList.remove('closing'); }
+    else if (!m.hidden) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) m.hidden = true;
+      else { m.classList.add('closing'); menuTimer = setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 220); }
+    }
     b.setAttribute('aria-expanded', String(open));
     b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     b.querySelector('use')?.setAttribute('href', ICONS + (open ? 'close' : 'menu'));
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('.menu-btn')) { setMenu(menu()?.hidden); return; }
-    if (!menu()?.hidden && (e.target.closest('#menu a') || !e.target.closest('header'))) setMenu(false);
+    if (e.target.closest('.menu-btn')) { setMenu(!menuOpen()); return; }
+    if (menuOpen() && (e.target.closest('#menu a') || !e.target.closest('header'))) setMenu(false);
   });
   addEventListener('resize', () => { if (innerWidth >= 900) setMenu(false); });
 
@@ -83,13 +91,13 @@
       });
     }
 
-    // home: "problem to launch" shows one step at a time with its picture; it moves on every 6 seconds until the visitor picks a step
+    // home: "problem to launch" shows one step at a time with its picture; it moves on every 6 seconds on its own; a pick pauses it for 10 seconds
     clearInterval(window.__storyTimer);
     const story = document.getElementById('story');
     if (story) {
       const items = [...story.querySelectorAll('.flow > li')], panels = [...story.querySelectorAll('.sv')];
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let cur = 0, picked = false;
+      let cur = 0, auto = false, lastPick = -1e9;   // a click or arrow key pauses the auto-advance for 10 s, then it carries on
       const show = (i, focus) => {
         cur = i;
         items.forEach((li, k) => {
@@ -100,6 +108,7 @@
           panels[k].classList.toggle('on', on);
         });
         if (focus) items[i].querySelector('[role=tab]').focus();
+        if (auto) { clearTimeout(window.__storyTimer); window.__storyTimer = setTimeout(tick, 6000); }   // every step gets its own 6 s, so the fill line and the change stay in step
       };
       items.forEach((li, k) => {
         const h = li.querySelector('h3');
@@ -108,28 +117,32 @@
         b.textContent = h.textContent; h.textContent = ''; h.appendChild(b);
         li.setAttribute('role', 'presentation');
         panels[k].setAttribute('role', 'tabpanel'); panels[k].setAttribute('aria-labelledby', 'st-' + k);
-        li.addEventListener('click', () => { picked = true; story.classList.remove('auto'); show(k); });
+        li.addEventListener('click', () => { lastPick = Date.now(); story.classList.remove('auto'); show(k); });
         b.addEventListener('keydown', (e) => {
           const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-          if (d) { e.preventDefault(); picked = true; story.classList.remove('auto'); show((cur + d + items.length) % items.length, true); }
+          if (d) { e.preventDefault(); lastPick = Date.now(); story.classList.remove('auto'); show((cur + d + items.length) % items.length, true); }
         });
       });
+      // tapping the picture moves on to the next step (the steps themselves stay the keyboard route)
+      story.querySelector('.story-vis')?.addEventListener('click', () => { lastPick = Date.now(); story.classList.remove('auto'); show((cur + 1) % items.length); });
       story.querySelector('.flow').setAttribute('role', 'tablist');
       story.classList.add('on');
       show(0);
+      let seen = false;
+      const tick = () => {
+        if (!seen || story.classList.contains('hold') || document.hidden || Date.now() - lastPick < 10000) { window.__storyTimer = setTimeout(tick, 1000); return; }   // not now: look again in a second
+        story.classList.add('auto'); show((cur + 1) % items.length);
+      };
       if (!reduced && 'IntersectionObserver' in window) {
-        let seen = false;
         const io = new IntersectionObserver((es) => es.forEach((e) => {
           seen = e.isIntersecting;
-          if (seen && !picked) { story.classList.add('auto'); show(cur); }
+          if (seen && Date.now() - lastPick >= 10000) { story.classList.add('auto'); show(cur); }
         }), { threshold: 0.4 });
         io.observe(story);
-        story.addEventListener('focusin', () => story.classList.add('hold'));
+        story.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) story.classList.add('hold'); });   // only keyboard focus holds it; a mouse click leaves focus on the button
         story.addEventListener('focusout', () => story.classList.remove('hold'));
-        window.__storyTimer = setInterval(() => {
-          if (picked || !seen || story.matches(':hover, .hold') || document.hidden) return;
-          show((cur + 1) % items.length);
-        }, 6000);
+        auto = true;
+        window.__storyTimer = setTimeout(tick, 6000);
       }
     }
 
@@ -309,7 +322,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     closeConfirmationModal();
-    if (!menu()?.hidden) { setMenu(false); menuBtn()?.focus(); }
+    if (menuOpen()) { setMenu(false); menuBtn()?.focus(); }
   });
 
   // ---------- prefill the form from the link (e.g. ?tier=presence) ----------
@@ -359,7 +372,7 @@
 
   // Back / Forward: every history entry remembers where the page was scrolled
   let navigating = false, saveTimer = 0, overlayBack = null, resolveBack = null;
-  const jump = (y) => scrollTo(0, y);
+  const jump = (y) => scrollTo({ top: y, behavior: 'instant' });   // a new page starts at once, never gliding up from the old position
   const saveY = () => {
     if (navigating) return; // while a page is being swapped the old position must not be written onto the entry we are going to
     try { history.replaceState({ ...(history.state || {}), y: Math.round(window.scrollY) }, ''); } catch (_) { /* ignore */ }
@@ -422,10 +435,12 @@
     document.title = doc.title;
     document.querySelector('meta[name=description]')?.setAttribute('content', doc.querySelector('meta[name=description]')?.content || '');
 
+    // the new page is swapped in behind the phone menu while it is still solid, so the menu lifts away to reveal it and the new page eases in
+    main.classList.add('page-in');
     document.querySelector('main').replaceWith(main);
-    if (foot) document.querySelector('footer')?.replaceWith(foot);
+    if (foot) { foot.classList.add('page-in'); document.querySelector('footer')?.replaceWith(foot); }
     syncChrome(doc);
-    scrollTo(0, 0);
+    jump(0);
     initPageUI();
     handleUrlParams();
     // a link to /work#tanish jumps straight to that card

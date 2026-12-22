@@ -139,7 +139,7 @@ const lastmod = (p) => {
   return prev[p];
 };
 const NL = '\n';
-const pages = ['', 'work', 'services', 'process', 'about', 'contact', ...slugs, ...(blog.length ? ['blog', ...blog.map((b) => 'blog/' + b.slug)] : [])];
+const pages = ['', 'work', 'services', 'solutions', 'process', 'about', 'contact', ...slugs, ...(blog.length ? ['blog', ...blog.map((b) => 'blog/' + b.slug)] : [])];
 const urls = pages.map((p) => { const d = lastmod(p); return `  <url><loc>${config.siteUrl}/${p}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`; });
 fs.writeFileSync(sitemapFile, ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', ''].join(NL));
 fs.writeFileSync(path.join(root, 'public/robots.txt'), ['User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${config.siteUrl}/sitemap.xml`, ''].join(NL));

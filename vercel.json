@@ -3,7 +3,7 @@
   "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/:page(work|services|process|about|contact|privacy|terms|cookies|cancellation-and-refunds)",
+      "source": "/:page(work|services|solutions|process|about|contact|privacy|terms|cookies|cancellation-and-refunds)",
       "destination": "/:page.html"
     },
     {

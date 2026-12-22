@@ -210,13 +210,40 @@
 .pa-done svg { width: 22px; height: 22px; stroke: #D2AE6D; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: pa-draw 0.55s ease 0.15s forwards; }
 @keyframes pa-draw { to { stroke-dashoffset: 0; } }
 
+.pa-lip, .pa { --fab-r: 16px; }
+@media (min-width: 768px) { .pa-lip, .pa { --fab-r: 24px; } }
+/* the tab is a floating pill at the bottom right on every screen, so the header stays clear; the chat itself is unchanged */
+.pa-lip, .pa-lip.wait, .pa-lip.peek {
+  position: fixed; z-index: 45; top: auto; left: auto; right: var(--fab-r); bottom: calc(var(--fab-r) + env(safe-area-inset-bottom, 0px));
+  width: auto; height: 48px; padding: 0 22px; border-radius: 999px; overflow: visible;
+  font: 600 14px/1 "IBM Plex Sans", Inter, sans-serif; letter-spacing: 0; text-transform: none;
+  background: #0F1521; border: 1px solid rgba(210, 174, 109, 0.6);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 10px 24px -8px rgba(8, 11, 18, 0.55);
+  transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.3s ease;
+}
+.pa-lip.wait { visibility: hidden; opacity: 0; pointer-events: none; }
+.pa-lip.reveal { animation: pa-fab-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes pa-fab-in { from { opacity: 0; transform: translateY(14px); } }
+.pa-lip[aria-expanded="true"], .site-header:has(.menu-btn[aria-expanded="true"]) .pa-lip { opacity: 0; pointer-events: none; transform: translateY(8px); }
+.pa-lip::before, .pa-lip::after, .pa-lines, .pa-peek { display: none; }
+.pa-lip-row { position: static; height: auto; }
+.pa-lip { min-width: 132px; }
+
+/* the chat grows out of its own pill: it sits in the pill's corner and opens from the pill's exact rectangle, then closes back into it */
+.pa { --fab-w: 132px; --fab-h: 48px; right: var(--fab-r); left: auto; top: auto; bottom: calc(var(--fab-r) + env(safe-area-inset-bottom, 0px)); width: min(440px, calc(100vw - 2 * var(--fab-r))); transform: none; transform-origin: 100% 100%; }
+.pa[data-state="open"], .pa[data-state="closing"] { animation: none; }
+.pa[data-state="open"] .pa-surface { animation: pa-grow 0.65s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pa[data-state="closing"] .pa-surface { animation: pa-shrink 0.45s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.pa[data-state="open"] .pa-ring, .pa[data-state="open"] .pa-glow { animation: pa-appear 0.5s ease 0.2s both; }
+@keyframes pa-grow { from { clip-path: inset(calc(100% - var(--fab-h)) 0 0 calc(100% - var(--fab-w)) round 24px); } to { clip-path: inset(0 0 0 0 round 30px); } }
+@keyframes pa-shrink { from { clip-path: inset(0 0 0 0 round 30px); opacity: 1; } 80% { opacity: 1; } to { clip-path: inset(calc(100% - var(--fab-h)) 0 0 calc(100% - var(--fab-w)) round 24px); opacity: 0; } }
+
 @media (max-width: 767px) {
-  .pa-lip { left: 22px; right: 22px; height: 28px; font-size: 10.5px; letter-spacing: 0.15em; border-radius: 0 0 22px 22px; }
-  .pa-lip { --pa-x: 22px; --pa-h: 28px; --pa-peek: 52px; --pa-gap: 112px; }
   .pa-peek { gap: 10px; padding: 0 14px 6px; }
   .pa-peek-sub { font-size: 11.5px; }
   .pa-peek-copy { min-width: 184px; }
-  .pa { width: calc(100vw - 20px); border-radius: 32px; }
+  .pa { border-radius: 32px; }
   .pa-ring { border-radius: 32px; } .pa-glow { border-radius: 36px; }
   .pa-surface { border-radius: 30px; }
   .pa-head { padding: 18px 16px 6px 20px; }

@@ -88,6 +88,12 @@ function graphFor(p, title, desc) {
     ...(p.post ? [{ '@type': 'ListItem', position: 2, name: 'Blog', item: site + '/blog' }, { '@type': 'ListItem', position: 3, name: p.crumb, item: url }] : [{ '@type': 'ListItem', position: 2, name: p.crumb, item: url }])] });
   if (p.post) graph.push({ '@type': 'BlogPosting', '@id': url + '#article', headline: p.post.title, description: desc, datePublished: p.post.date, dateModified: p.post.updated, inLanguage: LANG, author: { '@type': 'Organization', '@id': ORG, name: config.businessName }, publisher: { '@id': ORG }, mainEntityOfPage: { '@id': url + '#webpage' }, image: [site + seo.organization.image], articleSection: CATEGORIES[p.post.category].label, keywords: p.post.keywords.join(', '), wordCount: p.post.words });
   (p.services || []).forEach((s) => graph.push({ '@type': 'Service', '@id': `${url}#service-${slug(s.name)}`, name: s.name, description: s.description, provider: { '@id': ORG }, areaServed: { '@type': 'Country', name: 'India' } }));
+  // a page can list its own content headings (class equal to the tag, like <h3 class="h3">) as an ItemList (the Solutions page lists the problems it covers); the names are read from the page, so they are always visible text
+  if (p.itemsFromHeadings) {
+    const html = fs.readFileSync(path.join(root, 'public', p.file + '.html'), 'utf8');
+    const names = [...html.matchAll(new RegExp(`<${p.itemsFromHeadings} class="${p.itemsFromHeadings}"[^>]*>([^<]+)</${p.itemsFromHeadings}>`, 'g'))].map((m) => m[1].trim());
+    if (names.length) graph.push({ '@type': 'ItemList', '@id': url + '#list', name: p.itemsName || title, numberOfItems: names.length, itemListElement: names.map((n, i) => ({ '@type': 'ListItem', position: i + 1, name: n })) });
+  }
   if (p.faq) graph.push({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   return graph;
 }
@@ -111,6 +117,7 @@ function blockFor(p, title, desc) {
     `  <meta property="og:image:height" content="630">`,
     ...(p.post ? [`  <meta property="article:published_time" content="${p.post.date}">`, `  <meta property="article:modified_time" content="${p.post.updated}">`, `  <meta property="article:section" content="${esc(CATEGORIES[p.post.category].label)}">`, ...p.post.keywords.map((k) => `  <meta property="article:tag" content="${esc(k)}">`)] : []),
     `  <meta name="twitter:card" content="summary_large_image">`,
+    `  <meta name="twitter:site" content="@Phaseline_in">`,
     `  <meta name="twitter:title" content="${esc(title)}">`,
     `  <meta name="twitter:description" content="${esc(desc)}">`,
     `  <meta name="twitter:image" content="${img}">`,

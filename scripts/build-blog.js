@@ -17,7 +17,7 @@ const posts = loadPosts();
 
 // ---------- checks (the build fails on any of these)
 const problems = [];
-const known = new Set(['/', '/work', '/services', '/process', '/about', '/contact', '/privacy', '/terms', '/cookies', '/cancellation-and-refunds', '/blog', ...posts.map((p) => '/blog/' + p.slug)]);
+const known = new Set(['/', '/work', '/services', '/solutions', '/process', '/about', '/contact', '/privacy', '/terms', '/cookies', '/cancellation-and-refunds', '/blog', ...posts.map((p) => '/blog/' + p.slug)]);
 const seenT = {}, seenD = {};
 const INDEX = { seoTitle: 'Blog: Websites, Software & AI for Indian B2B', description: 'Guides and case studies from the Phaseline team on websites, business systems, AI and growing a B2B business online in India.' };
 for (const p of posts) {
