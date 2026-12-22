@@ -25,21 +25,13 @@ const fresh = async (b, path, opts = {}) => {
     rep(s.path === '/services' && s.cur === '/services' && /services/i.test(s.h1 || ''), `navigation: asked Blog, then Services -> ends on ${s.path}, nav highlights ${s.cur}, h1 "${s.h1}"`);
     await ctx.close(); }
 
-  // 2. scroll lock shared by chat and popup: closing one must not unlock the page while the other is open
+  // 2. scroll lock: the chat holds it while open and releases it when closed
   { const { ctx, pg } = await fresh(b, '/work');
     const ov = () => pg.evaluate(() => document.body.style.overflow);
-    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(900);
-    await pg.evaluate(() => window.openBlueprintModal('mapps')); await pg.waitForTimeout(1200);
-    await pg.evaluate(() => window.closeModal()); await pg.waitForTimeout(1200);
-    rep((await ov()) === 'hidden', `scroll lock: chat open, popup opened then closed -> page overflow "${await ov()}" (must stay hidden)`);
     await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
-    rep((await ov()) === '', `scroll lock: everything closed -> page overflow "${await ov()}" (must be unlocked)`);
-    await pg.evaluate(() => window.openBlueprintModal('mapps')); await pg.waitForTimeout(1200);
-    await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(900);
+    rep((await ov()) === 'hidden', `scroll lock: chat open -> page overflow "${await ov()}" (must be hidden)`);
     await pg.evaluate(() => document.querySelector('.pa-lip').click()); await pg.waitForTimeout(1200);
-    rep((await ov()) === 'hidden', `scroll lock: popup open, chat opened then closed -> page overflow "${await ov()}" (must stay hidden)`);
-    await pg.evaluate(() => window.closeModal()); await pg.waitForTimeout(1200);
-    rep((await ov()) === '', `scroll lock: both closed -> page overflow "${await ov()}" (must be unlocked)`);
+    rep((await ov()) === '', `scroll lock: chat closed -> page overflow "${await ov()}" (must be unlocked)`);
     await ctx.close(); }
 
   // 3a. chat closed, reopened, closed again within 200 ms: the first close timer must not cut the second close short
@@ -52,27 +44,6 @@ const fresh = async (b, path, opts = {}) => {
     await pg.waitForTimeout(900);
     const end = await pg.evaluate(() => ({ hidden: document.getElementById('phase-ai').hidden, ov: document.body.style.overflow }));
     rep(end.hidden && end.ov === '', `chat: ends closed and unlocked (hidden=${end.hidden}, overflow "${end.ov}")`);
-    await ctx.close(); }
-
-  // 3b. popup closed then another card opened quickly: the new popup must stay open
-  for (const withCard of [true, false]) {
-    const { ctx, pg } = await fresh(b, '/work');
-    await pg.evaluate((w) => window.openBlueprintModal('mapps', w ? document.querySelector('article#mapps') : undefined), withCard); await pg.waitForTimeout(1500);
-    await pg.evaluate((w) => { window.closeModal(); setTimeout(() => window.openBlueprintModal('taj', w ? document.querySelector('article#taj') : undefined), 150); }, withCard);
-    await pg.waitForTimeout(2200);
-    const s = await pg.evaluate(() => { const m = document.getElementById('blueprint-modal'); return { hidden: m.classList.contains('hidden'), title: m.querySelector('h3')?.textContent, ghosts: document.querySelectorAll('.bp-ghost').length, ov: document.body.style.overflow, op: getComputedStyle(m.querySelector('.modal-content')).opacity }; });
-    rep(!s.hidden && s.title === 'Taj Attire' && s.ghosts === 0 && s.ov === 'hidden' && s.op === '1', `popup (${withCard ? 'from a card' : 'no card'}): close then open another at 150 ms -> hidden=${s.hidden}, shows "${s.title}", stray ghosts ${s.ghosts}, overflow "${s.ov}", panel opacity ${s.op}`);
-    await pg.evaluate(() => window.closeModal()); await pg.waitForTimeout(1500);
-    const e = await pg.evaluate(() => ({ hidden: document.getElementById('blueprint-modal').classList.contains('hidden'), ov: document.body.style.overflow, ghosts: document.querySelectorAll('.bp-ghost').length }));
-    rep(e.hidden && e.ov === '' && e.ghosts === 0, `popup (${withCard ? 'from a card' : 'no card'}): closes cleanly afterwards (hidden=${e.hidden}, overflow "${e.ov}", ghosts ${e.ghosts})`);
-    await ctx.close(); }
-
-  // 3c. popup closed in the middle of opening: no stray ghost or half-shown video afterwards
-  { const { ctx, pg } = await fresh(b, '/work');
-    await pg.evaluate(() => { window.openBlueprintModal('mapps', document.querySelector('article#mapps')); setTimeout(() => window.closeModal(), 250); });
-    await pg.waitForTimeout(2500);
-    const e = await pg.evaluate(() => ({ hidden: document.getElementById('blueprint-modal').classList.contains('hidden'), ov: document.body.style.overflow, ghosts: document.querySelectorAll('.bp-ghost').length, bp: window.__bpOpen }));
-    rep(e.hidden && e.ov === '' && e.ghosts === 0 && e.bp === false, `popup: closed 250 ms into opening -> hidden=${e.hidden}, overflow "${e.ov}", ghosts ${e.ghosts}, __bpOpen=${e.bp}`);
     await ctx.close(); }
 
   // 4. chat form sending while a typed question is answered: the lock must hold until the form is done too

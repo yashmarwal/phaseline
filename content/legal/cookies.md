@@ -2,7 +2,7 @@
 slug: cookies
 title: Cookies Policy
 description: What Phaseline stores in your browser. This website sets no cookies of its own and uses no analytics or advertising trackers.
-updated: 2026-11-06
+updated: 2026-12-22
 intro: This page explains what this website stores in your browser. The short answer is very little, and none of it is used to track you.
 ---
 
@@ -12,12 +12,7 @@ This website does not set cookies of its own. We do not use analytics, advertisi
 
 ## What is stored in your browser
 
-The website uses your browser's session storage for two small items. They only help the menu highlight move smoothly when you go from one page to another.
-
-- **navIdx:** remembers which item in the top menu you were on.
-- **tabIdx:** remembers which item in the phone menu bar you were on.
-
-Both stay in your browser tab and are deleted when you close it. They hold a position number only, not personal information, and they are never sent to us.
+The website does not save anything in your browser's session storage. The chat conversation with Phase AI is kept in the page's memory only, so it is gone when you reload or close the page.
 
 We do not use local storage or persistent cookies.
 
