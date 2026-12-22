@@ -111,8 +111,9 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 600; margin: 0; }
 .wa-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .menu-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .bar-actions .btn { display: none; }
-.menu { border-top: 1px solid var(--line); background: #fff; box-shadow: 0 16px 32px -16px rgba(15, 21, 33, 0.25); }
+.menu { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); background: #fff; box-shadow: 0 16px 32px -16px rgba(15, 21, 33, 0.25); }
 .menu nav a { display: flex; align-items: center; min-height: 52px; padding-inline: 4px; font-size: 17px; font-weight: 500; color: var(--ink); border-bottom: 1px solid var(--line); }
+@media (max-height: 480px) { .menu nav a { min-height: 44px; } .menu .btns { padding-block: 12px 16px; } }
 .menu nav a[aria-current] { color: var(--blue); }
 .menu .btns { padding-block: 20px 24px; }
 .menu .btns .btn { flex: 1 1 200px; }
@@ -594,3 +595,13 @@ details.toc ol { margin-top: 8px; }
 
 /* ---------- print ---------- */
 @media print { .strip, .site-header, .site-footer, #phase-ai, .pa-launch { display: none !important; } }
+
+/* ---------- touch: every control at least 44px (found with phone-persona tests) ---------- */
+@media (max-width: 1023px), (pointer: coarse) {
+  .tab, .btn-sm { min-height: 44px; }
+  .copy { flex: none; width: 44px; height: 44px; }
+  .footer-legal a, .crumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .footer-legal ul { gap: 0 20px; }
+  details.toc summary { display: flex; align-items: center; min-height: 44px; }
+  .toc a { padding-block: 12px; }
+}
